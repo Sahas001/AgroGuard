@@ -3,7 +3,7 @@
     "private": true,
     "version": "0.0.0",
     "type": "module",
-    "homepage": "https://sachin-acharya-projects.github.io/AgroGuard/Frontend",
+    "homepage": "https://sahas001.github.io/AgroGuard/",
     "scripts": {
         "dev": "vite",
         "build": "tsc && vite build",

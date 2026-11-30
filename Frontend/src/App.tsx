@@ -13,7 +13,7 @@ export default function App() {
             <NavigationBar />
             <input
                 type="file"
-                accept="image/png, image/jpeg, image/heic, image/webp"
+                accept="image/png, image/jpeg, image/webp, image/bmp"
                 placeholder="Choose Images"
                 hidden
                 ref={fileInputRef}

@@ -5,6 +5,10 @@ import { Toaster, toast } from "sonner"
 import axios, { AxiosError } from "axios"
 import TabBar from "./TabBar"
 
+// Backend base URL. In development the Vite proxy forwards "/api" to Flask;
+// for production builds set VITE_API_URL to the deployed backend's URL.
+const API_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/+$/, "")
+
 type Props = {
     onPress?: (event: React.MouseEvent<HTMLDivElement, MouseEvent>) => void
     image?: {
@@ -70,7 +74,7 @@ export default function UploadForm({ image, onPress }: Props) {
             const file = prepareFileForUpload(data.data, data.name)
             formData.append("image", file)
             axios
-                .post("/api/disease/predict", formData)
+                .post(`${API_URL}/disease/predict`, formData)
                 .then((data) => {
                     const result = data.data
                     if (!result.status) throw new Error(result.message)
@@ -190,7 +194,7 @@ export default function UploadForm({ image, onPress }: Props) {
                     ) : (
                         <>
                             <img
-                                src="/mage_image-upload.png"
+                                src={`${import.meta.env.BASE_URL}mage_image-upload.png`}
                                 alt="Mage image upload logo"
                             />
                             <h1 className="text-[41px] font-[900] dark:text-white">
