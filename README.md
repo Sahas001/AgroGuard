@@ -4,60 +4,68 @@ AgroGuard is an innovative deep-learning-based application designed to identify 
 
 ## Key Features
 
--   **Disease Identification:** Utilizes YOLO (You Only Look Once) for precise and efficient detection of plant diseases from images.
+-   **Disease Identification:** A YOLOv8 image classifier trained on maize leaves detects Common Rust, Gray Leaf Spot and Northern Leaf Blight (or a healthy leaf). It scores 98.7% top-1 accuracy on the 385-image test set.
 -   **Comprehensive Information:** Offers detailed insights into identified diseases, including recommended cures, prevention methods, and treatments.
--   **User-Friendly Interface:** Intuitive and easy-to-use interface developed using React for seamless interaction with the application.
--   **Scalable Backend:** Powered by Node.js and Express, ensuring robustness and scalability in handling user requests and data processing.
--   **API Integration:** Flask API facilitates seamless communication between the image processing module and the Node.js server.
+-   **User-Friendly Interface:** An installable React (PWA) frontend for uploading leaf photos and reading results.
+-   **API:** A Flask API serves the trained model.
 
 ## Technologies Used
 
--   **Python:** YOLO is implemented for image processing tasks.
--   **Node.js and Express:** Backend server development for handling user requests and data processing.
--   **React:** Frontend development for creating an interactive and user-friendly interface.
--   **Flask:** API development to connect the image processing module with the Node.js server.
+-   **Python / Ultralytics YOLOv8:** Model training and inference.
+-   **Flask + Gunicorn:** Prediction API (`Backend/`).
+-   **React + Vite + Tailwind:** Frontend (`Frontend/`).
 
-## Installation
+## Project Layout
 
-1. **Clone the Repository:**
+| Folder              | What's inside                                                         |
+| ------------------- | --------------------------------------------------------------------- |
+| `Backend/`          | Flask API, the trained model (`models/best.pt`) and treatment data    |
+| `Frontend/`         | React app                                                             |
+| `Machine-Learning/` | Training script, dataset and training run outputs                     |
+
+## Running Locally
+
+1. **Clone the repository**
     ```
-    git clone https://github.com/sachin-acharya-projects/AgroGuard.git
-    ```
-2. **Navigate to the Project Directory:**
-    ```
+    git clone https://github.com/Sahas001/AgroGuard.git
     cd AgroGuard
     ```
-3. **Install Dependencies:**
-    - Backend:
-        ```PowerShell
-        cd Backend
-        npm install
-        ```
-    - Frontend:
-        ```PowerShell
-        cd Frontend
-        npm install
-        ```
-    - Machine-Learning
-        ```PowerShell
-        cd Machine-Learning
-        pip install -r requirements.txt
-        ```
-4. **Run the Application:**
-    - Backend:
-        ```PowerShell
-        cd Backend
-        npm start # npm run dev for development server
-        ```
-    - Frontend:
-        ```PowerShell
-        cd frontend
-        npm start
-        ```
-    - Machine-Learning
-        ```PowerShell
-        python main.py
-        ```
+2. **Backend** (Python 3.10+)
+    ```
+    cd Backend
+    python -m venv venv
+    source venv/bin/activate   # Windows: venv\Scripts\activate
+    pip install torch==2.15.0 torchvision==0.29.2 --index-url https://download.pytorch.org/whl/cpu
+    pip install -r requirements.txt
+    python main.py             # http://127.0.0.1:5000
+    ```
+3. **Frontend** (Node 20+), in a second terminal
+    ```
+    cd Frontend
+    npm install
+    npm run dev                # requests to /api are proxied to the backend
+    ```
+
+`make server` and `make client` from the repo root do the same once dependencies are installed.
+
+## Deployment
+
+The backend and frontend are deployed separately.
+
+1. **Backend: any host that runs Docker** (Render, Fly.io, Railway, Hugging Face Spaces, a VM).
+    ```
+    cd Backend
+    docker build -t agroguard-backend .
+    docker run -p 8000:8000 -e CORS_ORIGINS=https://sahas001.github.io agroguard-backend
+    ```
+    The image uses CPU-only PyTorch (about 2 GB on disk) and runs Gunicorn on `$PORT` (default 8000). One worker uses about 300 MB of RAM, so a 512 MB instance is enough. See [Backend/README.md](Backend/README.md) for environment variables.
+
+2. **Frontend: GitHub Pages**, via `.github/workflows/react-page.yml`.
+    - In the repo's Settings > Pages, set the source to **GitHub Actions**.
+    - In Settings > Secrets and variables > Actions > **Variables**, add `VITE_API_URL` with your backend's URL.
+    - Push to `main` (or run the workflow manually). The site is published at `https://<user>.github.io/AgroGuard/`.
+
+    To host it elsewhere, run `VITE_API_URL=<backend url> npm run build` and serve `Frontend/dist`. Set `VITE_BASE_PATH` if it isn't served from `/`.
 
 ## Usage
 

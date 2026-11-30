@@ -4,7 +4,7 @@ export default function NavigationBar() {
     return (
         <nav className="w-full bg-white-4 dark:bg-dark-2 p-2 flex">
             <img
-                src="/icon-2000x2000.png"
+                src={`${import.meta.env.BASE_URL}icon-2000x2000.png`}
                 alt="logo-loading"
                 className="w-[56px] h-[56px] ml-[12px] cursor-pointer"
             />

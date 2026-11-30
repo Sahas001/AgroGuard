@@ -2,15 +2,13 @@ from typing import Set
 
 __all__ = ["ALLOWED_EXTENSIONS", "isFileAllowed"]
 
+# Formats the model's image loader (OpenCV) can read.
 ALLOWED_EXTENSIONS: Set[str] = {
     "jpeg",
     "jpg",
     "png",
-    "svg",
     "webp",
-    "gif",
     "bmp",
-    "ico",
 }
 
 
