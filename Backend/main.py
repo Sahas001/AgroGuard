@@ -5,6 +5,7 @@ from utils import isFileAllowed
 from typing import Dict, Any
 from models import model
 from pathlib import Path
+import numpy as np
 import tempfile
 import threading
 import json
@@ -27,15 +28,35 @@ with open(BASE_DIR / "data" / "disease_treatments.json") as json_file:
 # per worker process.
 _model_lock = threading.Lock()
 
+# The first prediction sets up the predictor and takes several seconds; do it
+# at startup so the first user request is fast.
+model(np.zeros((224, 224, 3), dtype=np.uint8), verbose=False)
 
-def predict_image(image_src: str, confidence: float = 0.5) -> str | None:
+
+# A few classes in the trained model are named differently from the keys in
+# disease_treatments.json.
+CLASS_ALIASES: Dict[str, str] = {
+    "Potato Early blight": "Potato___Early_Blight",
+    "Potato Late blight": "Potato___Late_Blight",
+    "Potato healthy": "Potato___Healthy",
+}
+
+# The model's class for photos that aren't a supported crop leaf.
+INVALID_CLASS = "Invalid"
+
+# Predictions below this probability are reported as "can't tell".
+MIN_CONFIDENCE = float(os.environ.get("MIN_CONFIDENCE", "0.5"))
+
+
+def predict_image(image_src: str) -> tuple[str, float] | None:
     """Predict class from the image using the custom trained model.
 
     Args:
         image_src (str): Path to the image which is to be predicted.
 
     Returns:
-        str | None: Classname of the predicted image.
+        tuple[str, float] | None: Class name (as used in disease_treatments.json)
+        and its probability, or None if the image couldn't be classified.
     """
     with _model_lock:
         results: list[Results] = model(image_src, verbose=False)
@@ -45,10 +66,11 @@ def predict_image(image_src: str, confidence: float = 0.5) -> str | None:
         classes: Dict[int, str | Any] = result.names
 
         class_ = classes.get(probs.top1, None)
-        if isinstance(class_, str):
-            return class_ if probs.top1conf > confidence else None
+        if not isinstance(class_, str):
+            return None
+        return CLASS_ALIASES.get(class_, class_), float(probs.top1conf)
 
-        return None
+    return None
 
 
 @app.errorhandler(404)
@@ -109,26 +131,39 @@ def predict():
         file.save(tmp)
         tmp.flush()
         try:
-            disease_id = predict_image(tmp.name)
+            prediction = predict_image(tmp.name)
         except Exception:
             app.logger.exception("Prediction failed")
-            disease_id = None
+            prediction = None
 
-    if disease_id is None:
-        return (
-            jsonify(
-                {
-                    "status": False,
-                    "message": "Cannot predict the disease in the image.",
-                }
-            ),
-            422,
+    def cannot_predict(reason: str, message: str):
+        return jsonify({"status": False, "reason": reason, "message": message}), 422
+
+    if prediction is None:
+        return cannot_predict("unreadable", "Cannot read this image. Try another photo.")
+
+    disease_id, confidence = prediction
+    if disease_id == INVALID_CLASS:
+        return cannot_predict(
+            "invalid",
+            "This doesn't look like a corn, potato, rice or wheat leaf.",
         )
+    if confidence < MIN_CONFIDENCE:
+        return cannot_predict(
+            "uncertain",
+            "Cannot identify the disease in this image with enough confidence.",
+        )
+    if disease_id not in DISEASE_TREATMENTS:
+        app.logger.warning("No treatment data for class %s", disease_id)
+        return cannot_predict("unknown", "This disease is not in our database yet.")
 
-    if "Healthy" in disease_id:
-        return jsonify({"status": True, "data": {"status": "healthy"}})
-
-    return jsonify({"status": True, "data": DISEASE_TREATMENTS[disease_id]}), 200
+    data = {
+        **DISEASE_TREATMENTS[disease_id],
+        "class": disease_id,
+        "healthy": disease_id.endswith("Healthy"),
+        "confidence": round(confidence, 4),
+    }
+    return jsonify({"status": True, "data": data}), 200
 
 
 if __name__ == "__main__":
