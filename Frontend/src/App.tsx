@@ -1,51 +1,32 @@
-import { useRef, useState } from "react"
-import { NavigationBar, UploadForm } from "./Components"
+import Analyzer from "./Components/Analyzer"
+import Header from "./Components/Header"
+import { Footer, HowItWorks, SupportedCrops } from "./Components/InfoSections"
 
 export default function App() {
-    const fileInputRef = useRef<HTMLInputElement>(null)
-    const [imageURI, setImageURI] = useState<{
-        name: string
-        data: string | null
-    } | null>(null)
-
     return (
-        <div>
-            <NavigationBar />
-            <input
-                type="file"
-                accept="image/png, image/jpeg, image/webp, image/bmp"
-                placeholder="Choose Images"
-                hidden
-                ref={fileInputRef}
-                onChange={() => {
-                    setImageURI(null)
-                    const reader = new FileReader()
-                    reader.onload = function (e) {
-                        const result = e.target?.result
-                        const name = fileInputRef.current?.files
-                            ? fileInputRef.current.files[0].name
-                            : "test-image.jpg"
-                        if (result)
-                            setImageURI({
-                                name,
-                                data: result.toString(),
-                            })
-                    }
-                    if (
-                        fileInputRef.current?.files &&
-                        fileInputRef.current.files.length
-                    )
-                        reader.readAsDataURL(fileInputRef.current.files[0])
-                }}
-            />
-            <div className="flex w-full container-full justify-center items-center">
-                <UploadForm
-                    image={imageURI}
-                    onPress={() => {
-                        fileInputRef.current?.click()
-                    }}
-                />
-            </div>
+        <div className="flex min-h-screen flex-col">
+            <Header />
+            <main className="mx-auto w-full max-w-6xl flex-1 space-y-14 px-4 py-8 sm:px-6 sm:py-12">
+                <section className="space-y-6" aria-labelledby="hero-heading">
+                    <div className="max-w-2xl space-y-3">
+                        <h1
+                            id="hero-heading"
+                            className="text-3xl font-extrabold tracking-tight text-ink sm:text-4xl"
+                        >
+                            Spot crop diseases from a single leaf photo
+                        </h1>
+                        <p className="text-lg text-muted">
+                            Upload a photo of a corn, potato, rice or wheat leaf.
+                            AgroGuard identifies the disease and tells you how to treat
+                            and prevent it.
+                        </p>
+                    </div>
+                    <Analyzer />
+                </section>
+                <SupportedCrops />
+                <HowItWorks />
+            </main>
+            <Footer />
         </div>
     )
 }

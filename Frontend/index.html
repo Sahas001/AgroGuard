@@ -2,25 +2,31 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8" />
-        <link rel="icon" type="image/png" href="/icon-2000x2000.png" />
+        <link rel="icon" type="image/png" href="/icon-192x192.png" />
+        <link rel="apple-touch-icon" href="/icon-192x192.png" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>AgroGuard: Safeguarding crops, one leaf at a time!</title>
-    </head>
-    <body class="dark:bg-dark-1 h-[100vh]">
-        <div id="root" class="h-full w-full"></div>
+        <meta
+            name="description"
+            content="Upload a photo of a corn, potato, rice or wheat leaf to detect diseases and get treatment and prevention advice."
+        />
+        <meta name="theme-color" content="#16803d" />
+        <title>AgroGuard: Plant Disease Detection</title>
         <script>
-            window
-                .matchMedia("(prefers-color-scheme: dark)")
-                .addEventListener("change", (e) => {
-                    if (!localStorage.getItem("theme")) {
-                        if (e.matches) {
-                            document.documentElement.classList.add("dark")
-                        } else {
-                            document.documentElement.classList.remove("dark")
-                        }
-                    }
-                })
+            // Apply the saved or system theme before the page renders.
+            ;(function () {
+                var theme = null
+                try {
+                    theme = localStorage.getItem("theme")
+                } catch (e) {}
+                var dark = theme
+                    ? theme === "dark"
+                    : window.matchMedia("(prefers-color-scheme: dark)").matches
+                if (dark) document.documentElement.classList.add("dark")
+            })()
         </script>
+    </head>
+    <body>
+        <div id="root"></div>
         <script type="module" src="/src/main.tsx"></script>
     </body>
 </html>

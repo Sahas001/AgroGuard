@@ -2,6 +2,102 @@
 @tailwind components;
 @tailwind utilities;
 
-.tab-active {
-    @apply dark:bg-newGreen-1 bg-newGreen-2 text-white
+@layer base {
+    :root {
+        --brand: 22 128 61;
+        --ink: 23 32 27;
+        --muted: 82 96 88;
+        --line: 223 230 225;
+        --surface: 247 249 247;
+        --card: 255 255 255;
+        color-scheme: light;
+    }
+
+    .dark {
+        --brand: 74 196 120;
+        --ink: 236 242 238;
+        --muted: 160 174 166;
+        --line: 50 60 54;
+        --surface: 20 24 22;
+        --card: 29 34 31;
+        color-scheme: dark;
+    }
+
+    body {
+        @apply bg-surface text-ink antialiased;
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans",
+            "Helvetica Neue", Arial, sans-serif;
+        background-image: linear-gradient(rgb(var(--line) / 0.45) 1px, transparent 1px),
+            linear-gradient(90deg, rgb(var(--line) / 0.45) 1px, transparent 1px);
+        background-size: 32px 32px;
+    }
+}
+
+@layer components {
+    .icon-button {
+        @apply inline-flex h-10 w-10 flex-none items-center justify-center rounded-full border border-line bg-card text-ink transition hover:border-brand hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+    }
+    .icon-button svg {
+        @apply h-5 w-5 fill-none stroke-current;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+    .icon-button svg.filled {
+        @apply fill-current stroke-none;
+    }
+
+    .button-primary {
+        @apply inline-flex items-center justify-center rounded-full bg-brand px-5 py-2.5 font-semibold text-white transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand dark:text-[#0d1a12];
+    }
+    .button-secondary {
+        @apply inline-flex items-center justify-center rounded-full border border-line bg-card px-5 py-2.5 font-semibold text-ink transition hover:border-brand hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand;
+    }
+
+    .badge {
+        @apply inline-flex items-center rounded-full px-3 py-1 text-xs font-bold;
+    }
+    .badge-neutral {
+        @apply bg-line text-ink;
+    }
+    .badge-ok {
+        @apply bg-brand/15 text-brand;
+    }
+    .badge-alert {
+        @apply bg-red-500/15 text-red-700 dark:text-red-300;
+    }
+    .badge-warn {
+        @apply bg-amber-500/15 text-amber-700 dark:text-amber-300;
+    }
+
+    .dropzone {
+        @apply relative flex h-[18rem] cursor-pointer items-center justify-center overflow-hidden transition sm:h-[22rem] lg:sticky lg:top-[4.5rem] lg:h-[28rem] lg:self-start;
+        background: repeating-linear-gradient(
+                135deg,
+                transparent 0 12px,
+                rgb(var(--line) / 0.35) 12px 13px
+            ),
+            rgb(var(--card));
+    }
+    .dropzone:hover,
+    .dropzone-active {
+        @apply bg-brand/5;
+    }
+    .dropzone-active {
+        @apply outline outline-2 -outline-offset-8 outline-brand;
+    }
+    .dropzone:focus-within {
+        @apply outline outline-2 -outline-offset-8 outline-brand;
+    }
+
+    .change-photo {
+        @apply absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-black/65 px-4 py-2 text-sm font-semibold text-white backdrop-blur transition;
+    }
+    .has-preview:hover .change-photo {
+        @apply bg-black/80;
+    }
+
+    .spinner {
+        @apply h-14 w-14 animate-spin rounded-full border-4 border-line border-t-brand;
+    }
 }
