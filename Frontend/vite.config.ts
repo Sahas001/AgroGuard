@@ -18,12 +18,12 @@ export default defineConfig({
     plugins: [ react(), VitePWA({
         registerType: "autoUpdate",
         manifest: {
-            name: "AgroGuard: Safeguarding crops, one leaf at a time!",
+            name: "AgroGuard: Plant Disease Detection",
             short_name: "AgroGuard",
             display: "standalone",
-            background_color: "#ffffff",
-            theme_color: "#000000",
-            description: "AgroGuard is a deep-learning-based application that helps us identify different diseases in plants and provides timely cures.",
+            background_color: "#f7f9f7",
+            theme_color: "#16803d",
+            description: "Detect corn, potato, rice and wheat leaf diseases from a photo and get treatment advice.",
             scope: ".",
             start_url: ".",
             icons: [

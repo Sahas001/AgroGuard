@@ -1,6 +1,6 @@
 # AgroGuard: Backend
 
-Flask API that serves the trained YOLOv8 classifier in `models/best.pt`.
+Flask API that serves the trained YOLOv8 classifier in `models/best.pt`. It recognises 14 corn, potato, rice and wheat leaf conditions plus an "invalid" class for images that aren't a supported crop leaf. Disease descriptions and treatments come from `data/disease_treatments.json`.
 
 ## Running
 
@@ -17,6 +17,7 @@ Flask API that serves the trained YOLOv8 classifier in `models/best.pt`.
 | `SECRET_KEY`      | random           | Flask secret key                                                     |
 | `MAX_UPLOAD_MB`   | `10`             | Largest accepted image                                               |
 | `WEB_CONCURRENCY` | `1`              | Gunicorn workers (Docker). Each worker loads its own copy of the model |
+| `MIN_CONFIDENCE`  | `0.5`            | Predictions below this probability are rejected as uncertain         |
 | `FLASK_DEBUG`     | `0`              | Set to `1` for Flask debug mode with `python main.py`                |
 
 ## Endpoints
@@ -56,35 +57,56 @@ _StatusCode = 200_
 
 **Response**
 
--   On Failure
-
-    ```json
-    {
-        "status": false,
-        "message": "string"
-    }
-    ```
-
--   On Success
+-   On success (`200`)
 
     ```json
     {
         "status": true,
         "data": {
-            "disease": "string", // Disease name,
-            "treatments": ["string"] // List of treatments
+            "class": "Potato___Late_Blight",
+            "species": "potato",
+            "disease": "Late Blight",
+            "healthy": false,
+            "confidence": 0.9987,
+            "descriptions": {
+                "symptoms": "string",
+                "conditions": "string",
+                "pathogen": "string"
+            },
+            "treatments": {
+                "Treatment name": "string"
+            }
         }
     }
     ```
 
--   Expected StatusCode and their meanings.
+    For a healthy leaf, `healthy` is `true`, `disease` is `"Healthy"` and `treatments` holds general care tips.
 
-    | StatusCode | Meaning                |
-    | ---------- | ---------------------- |
-    | 400        | Bad Request            |
-    | 200        | Success                |
-    | 413        | Image Too Large        |
-    | 415        | Unsupported Media Type |
-    | 422        | Cannot Predict Disease |
+-   On failure
 
-    _Appropriate reason for the StatusCode will be sent as response under key `message`_
+    ```json
+    {
+        "status": false,
+        "reason": "invalid",
+        "message": "This doesn't look like a corn, potato, rice or wheat leaf."
+    }
+    ```
+
+-   Status codes
+
+    | StatusCode | Meaning                                                                 |
+    | ---------- | ----------------------------------------------------------------------- |
+    | 200        | Success                                                                 |
+    | 400        | No image in the request                                                 |
+    | 413        | Image too large                                                         |
+    | 415        | Not a JPG, PNG, WEBP or BMP image                                       |
+    | 422        | Image couldn't be analyzed. `reason` says why (see below)               |
+
+    `reason` values for `422`:
+
+    | reason       | Meaning                                                      |
+    | ------------ | ------------------------------------------------------------ |
+    | `invalid`    | The model classified the image as not a supported crop leaf |
+    | `uncertain`  | The top prediction's confidence is below `MIN_CONFIDENCE`    |
+    | `unknown`    | The predicted class has no entry in the treatment data       |
+    | `unreadable` | The file couldn't be decoded as an image                     |
