@@ -1,0 +1,26 @@
+# Render Blueprint for the AgroGuard backend (free plan).
+# Deploy: Render Dashboard > New > Blueprint > pick this repo.
+# Docs: https://render.com/docs/blueprint-spec
+
+services:
+  - type: web
+    name: agroguard-backend
+    runtime: docker
+    plan: free
+    # Can't be changed after creation. Options: oregon, ohio, virginia,
+    # frankfurt, singapore. Pick the one closest to your users.
+    region: oregon
+    # Builds Backend/Dockerfile; only changes under Backend/ trigger a deploy.
+    rootDir: Backend
+    healthCheckPath: /
+    branch: main
+    autoDeployTrigger: commit
+    envVars:
+      # Frontend origin allowed to call the API (GitHub Pages).
+      - key: CORS_ORIGINS
+        value: https://sahas001.github.io
+      - key: SECRET_KEY
+        generateValue: true
+      # Free instances have 512 MB RAM: keep a single worker.
+      - key: WEB_CONCURRENCY
+        value: "1"

@@ -52,7 +52,11 @@ AgroGuard is an innovative deep-learning-based application designed to identify 
 
 The backend and frontend are deployed separately.
 
-1. **Backend: any host that runs Docker** (Render, Fly.io, Railway, Hugging Face Spaces, a VM).
+1. **Backend: Render (free) or any host that runs Docker.**
+
+    **Render:** the repo includes a [`render.yaml`](render.yaml) Blueprint. In the Render Dashboard choose **New > Blueprint**, connect this repo, and apply it. Render builds `Backend/Dockerfile` on the free plan and redeploys when `Backend/` changes on `main`. Free instances sleep after 15 minutes without traffic, so the first request after that takes about a minute.
+
+    **Anywhere else with Docker:**
     ```
     cd Backend
     docker build -t agroguard-backend .
